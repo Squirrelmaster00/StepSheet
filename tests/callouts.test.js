@@ -8,6 +8,7 @@ run("callouts", async b => {
   await p.evaluate(() => { D = blankDoc(); D.tasks = []; for (let k = 0; k < 10; k++) { const t = blankTask("4 Picture Landscape"); t.caption = "Step text " + (k + 1); D.tasks.push(t); } t = null; render(); });
   ok(await p.evaluate(() => new Set(D.tasks.map(t => t.uid)).size === 10), "Every step gets its own permanent id");
   await p.locator('[data-link="2"]').tap(); await p.waitForSelector(".lklist");
+  ok(!(await p.isVisible("#lkNote")), "The 'own wording' box stays hidden until you pick My own wording");
   await p.selectOption("#lkKind", "fail"); await p.fill("#lkFind", "9"); 
   ok(await p.locator(".lkrow:not([hidden])").count() === 1, "Finding by step number narrows the list");
   await p.locator('.lkrow[data-j="8"]').tap();

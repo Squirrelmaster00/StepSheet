@@ -1496,14 +1496,14 @@ function linkDialog(i){ const t=D.tasks[i]; let pick=-1;
   const list=D.tasks.map((q,j)=>j===i?"":`<button type="button" class="lkrow" data-j="${j}"><span class="lkn">${j+1}</span><span class="lkt">${esc((q.caption||"").replace(/\s+/g," ").slice(0,110))||"<i>(no task text)</i>"}</span><span class="hint">${esc(q.tasktype)}</span></button>`).join("");
   modal(`<h2>Link step ${i+1} to another step</h2><p class="hint">The callout shows on step ${i+1} and on the PDF, and taps through to the other step. Its number updates by itself if steps move.</p>
     <div class="fr"><label for="lkKind">Wording</label><select class="s" id="lkKind">${Object.entries(CALLOUT_KINDS).map(([k,v])=>`<option value="${k}">${esc(v[0])} Step …</option>`).join("")}<option value="custom">My own wording…</option></select></div>
-    <div class="fr" id="lkNoteRow" hidden><label for="lkNote">Wording</label><input class="f" id="lkNote" maxlength="60" placeholder="e.g. If pressure drops, go to" autocomplete="off"></div>
+    <div class="fr" id="lkNoteRow" style="display:none"><label for="lkNote">Wording</label><input class="f" id="lkNote" maxlength="60" placeholder="e.g. If pressure drops, go to" autocomplete="off"></div>
     <input class="f" id="lkFind" placeholder="Find a step by number or words" autocomplete="off" style="width:100%;box-sizing:border-box;margin:6px 0">
     <div class="lklist">${list}</div>
     <p class="hint" id="lkPrev">Pick the step to call out.</p>
     <div class="acts"><button class="lbtn" data-x>Cancel</button><button class="lbtn primary" data-ok disabled>Add callout</button></div>`,
   (d,close)=>{ const kind=d.querySelector("#lkKind"), note=d.querySelector("#lkNote"), ok=d.querySelector("[data-ok]"), pv=d.querySelector("#lkPrev");
     const text=()=>{ const k=kind.value; return (k==="custom"?(note.value.trim()||"See"):CALLOUT_KINDS[k][0])+" Step "+(pick+1); };
-    const upd=()=>{ d.querySelector("#lkNoteRow").hidden=kind.value!=="custom"; ok.disabled=pick<0; pv.textContent=pick<0?"Pick the step to call out.":"Step "+(i+1)+" will show: ↪ "+text(); };
+    const upd=()=>{ d.querySelector("#lkNoteRow").style.display=kind.value==="custom"?"":"none"; ok.disabled=pick<0; pv.textContent=pick<0?"Pick the step to call out.":"Step "+(i+1)+" will show: ↪ "+text(); };
     kind.onchange=upd; note.oninput=upd;
     d.querySelectorAll(".lkrow").forEach(b=>b.onclick=()=>{ d.querySelectorAll(".lkrow.on").forEach(x=>x.classList.remove("on")); b.classList.add("on"); pick=+b.dataset.j; upd(); });
     d.querySelector("#lkFind").oninput=e=>{ const q=e.target.value.trim().toLowerCase(); d.querySelectorAll(".lkrow").forEach(b=>{ const j=+b.dataset.j; b.hidden=!!q&&!(String(j+1)===q||b.textContent.toLowerCase().includes(q)); }); };
